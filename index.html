@@ -159,7 +159,8 @@
     .menu-btn-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
     .chevron { font-size: 22px; font-weight: 900; color: var(--text-muted); }
 
-    .mode-tabs, .tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; }
+    .tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; }
+    .mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; }
     .mode-btn, .tab-btn {
       border: 2px solid transparent; background: transparent;
       color: var(--text-muted); font-weight: 900; padding: 10px 6px;
@@ -482,6 +483,7 @@
         <button class="mode-btn active" id="mode-grammar" onclick="switchTaskMode('grammar')">Грамматика</button>
         <button class="mode-btn" id="mode-translate" onclick="switchTaskMode('translate')">Перевод слов</button>
         <button class="mode-btn" id="mode-reading" onclick="switchTaskMode('reading')">Чтение текста</button>
+        <button class="mode-btn" id="mode-nmt" onclick="switchTaskMode('nmt')">НМТ</button>
       </div>
       <div id="grammar-controls">
         <div class="filter-card">
@@ -493,6 +495,20 @@
             </div>
           </div>
           <div class="chips-grid" id="tense-chips"></div>
+        </div>
+      </div>
+      <div id="nmt-controls" style="display:none;">
+        <div class="filter-card">
+          <div class="filter-header">
+            <span>НМТ (английский язык)</span>
+            <span class="vocab-count">2024 · 2025 · 2026</span>
+          </div>
+          <div class="chips-grid" id="nmt-year-chips">
+            <button class="tense-chip active" data-nmt-year="all" onclick="setNmtYear('all')">Все годы</button>
+            <button class="tense-chip" data-nmt-year="2026" onclick="setNmtYear('2026')">НМТ 2026</button>
+            <button class="tense-chip" data-nmt-year="2025" onclick="setNmtYear('2025')">НМТ 2025</button>
+            <button class="tense-chip" data-nmt-year="2024" onclick="setNmtYear('2024')">НМТ 2024</button>
+          </div>
         </div>
       </div>
       <div class="quiz-card" id="task-card">
@@ -620,7 +636,7 @@
         menuVocab: "Словник", menuVocabDesc: "Сохранённые слова и перевод",
         menuSettings: "Настройки", menuSettingsDesc: "Язык, тема, звук и цель",
         titleTenses: "Времена", titleTasks: "Задания", titleVocab: "Словник", titleSettings: "Настройки",
-        modeGrammar: "Грамматика", modeTranslate: "Перевод слов", modeReading: "Чтение текста",
+        modeGrammar: "Грамматика", modeTranslate: "Перевод слов", modeReading: "Чтение текста", modeNmt: "НМТ",
         filterLabel: "Времена для теста", selectAll: "Все", resetFilter: "Базовые",
         questionOf: (i, n) => `Вопрос ${i} / ${n}`, nextQuestion: "Следующий вопрос →",
         correct: (xp) => `Верно! +${xp} XP`, wrong: "Не совсем, попробуй ещё раз",
@@ -645,7 +661,7 @@
         menuVocab: "Словник", menuVocabDesc: "Збережені слова та переклад",
         menuSettings: "Налаштування", menuSettingsDesc: "Мова, тема, звук і мета",
         titleTenses: "Часи", titleTasks: "Завдання", titleVocab: "Словник", titleSettings: "Налаштування",
-        modeGrammar: "Граматика", modeTranslate: "Переклад слів", modeReading: "Читання тексту",
+        modeGrammar: "Граматика", modeTranslate: "Переклад слів", modeReading: "Читання тексту", modeNmt: "НМТ",
         filterLabel: "Часи для тесту", selectAll: "Усі", resetFilter: "Базові",
         questionOf: (i, n) => `Запитання ${i} / ${n}`, nextQuestion: "Наступне запитання →",
         correct: (xp) => `Правильно! +${xp} XP`, wrong: "Не зовсім, спробуй ще раз",
@@ -7015,13 +7031,406 @@
 
     ];
 
+    const NMT_QUESTIONS = [
+  {
+    "year": 2024,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "By the time the guests arrived, we ___ the dinner.",
+    "options": {
+      "ru": [
+        "had already cooked",
+        "already cooked",
+        "have already cooked",
+        "were cooking"
+      ],
+      "uk": [
+        "had already cooked",
+        "already cooked",
+        "have already cooked",
+        "were cooking"
+      ]
+    },
+    "correct": 0,
+    "xp": 20,
+    "hint": {
+      "ru": "Действие завершилось до другого момента в прошлом (By the time...) — Past Perfect (had + V3).",
+      "uk": "Дія завершилася до іншого моменту в минулому (By the time...) — Past Perfect (had + V3)."
+    }
+  },
+  {
+    "year": 2024,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "If I ___ more free time, I would join the robotics club.",
+    "options": {
+      "ru": [
+        "have",
+        "had",
+        "will have",
+        "would have"
+      ],
+      "uk": [
+        "have",
+        "had",
+        "will have",
+        "would have"
+      ]
+    },
+    "correct": 1,
+    "xp": 20,
+    "hint": {
+      "ru": "Second Conditional: If + Past Simple, would + V1.",
+      "uk": "Second Conditional: If + Past Simple, would + V1."
+    }
+  },
+  {
+    "year": 2024,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "The new library ___ next month by the city council.",
+    "options": {
+      "ru": [
+        "will open",
+        "will be opened",
+        "is opening",
+        "has opened"
+      ],
+      "uk": [
+        "will open",
+        "will be opened",
+        "is opening",
+        "has opened"
+      ]
+    },
+    "correct": 1,
+    "xp": 20,
+    "hint": {
+      "ru": "Пассивный залог в будущем времени: will be + V3.",
+      "uk": "Пасивний стан у майбутньому часі: will be + V3."
+    }
+  },
+  {
+    "year": 2024,
+    "section": "Reading",
+    "passage": "Urban vertical farms use LED lighting and recirculated water to grow leafy greens indoors. Although initial setup costs are high, they reduce transport emissions and allow year-round harvests regardless of droughts.",
+    "prompt": "What is one key advantage of vertical farms mentioned in the passage?",
+    "options": {
+      "ru": [
+        "They require no electricity",
+        "They enable harvests all year round",
+        "They eliminate all setup costs",
+        "They only grow root vegetables"
+      ],
+      "uk": [
+        "They require no electricity",
+        "They enable harvests all year round",
+        "They eliminate all setup costs",
+        "They only grow root vegetables"
+      ]
+    },
+    "correct": 1,
+    "xp": 25,
+    "hint": {
+      "ru": "В тексте прямо сказано: allow year-round harvests regardless of droughts.",
+      "uk": "У тексті прямо сказано: allow year-round harvests regardless of droughts."
+    }
+  },
+  {
+    "year": 2024,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "She apologized ___ missing the morning briefing.",
+    "options": {
+      "ru": [
+        "for",
+        "to",
+        "at",
+        "about"
+      ],
+      "uk": [
+        "for",
+        "to",
+        "at",
+        "about"
+      ]
+    },
+    "correct": 0,
+    "xp": 15,
+    "hint": {
+      "ru": "Устойчивое сочетание: apologize for + V-ing / noun.",
+      "uk": "Сталий вираз: apologize for + V-ing / noun."
+    }
+  },
+  {
+    "year": 2025,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "Not only ___ the exam, she also won a scholarship.",
+    "options": {
+      "ru": [
+        "she passed",
+        "did she pass",
+        "passed she",
+        "she did pass"
+      ],
+      "uk": [
+        "she passed",
+        "did she pass",
+        "passed she",
+        "she did pass"
+      ]
+    },
+    "correct": 1,
+    "xp": 25,
+    "hint": {
+      "ru": "После Not only в начале предложения используется инверсия: did + подлежащее + V1.",
+      "uk": "Після Not only на початку речення використовується інверсія: did + підмет + V1."
+    }
+  },
+  {
+    "year": 2025,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "We should put ___ the meeting until everyone reviews the draft.",
+    "options": {
+      "ru": [
+        "off",
+        "up",
+        "away",
+        "through"
+      ],
+      "uk": [
+        "off",
+        "up",
+        "away",
+        "through"
+      ]
+    },
+    "correct": 0,
+    "xp": 20,
+    "hint": {
+      "ru": "Фразовый глагол put off = откладывать.",
+      "uk": "Фразове дієслово put off = відкладати."
+    }
+  },
+  {
+    "year": 2025,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "This is the scientist ___ research transformed battery recycling.",
+    "options": {
+      "ru": [
+        "which",
+        "whose",
+        "whom",
+        "where"
+      ],
+      "uk": [
+        "which",
+        "whose",
+        "whom",
+        "where"
+      ]
+    },
+    "correct": 1,
+    "xp": 20,
+    "hint": {
+      "ru": "Притяжательное относительное местоимение перед существительным research — whose.",
+      "uk": "Присвійний відносний займенник перед іменником research — whose."
+    }
+  },
+  {
+    "year": 2025,
+    "section": "Reading",
+    "passage": "Open-source software allows developers worldwide to inspect, modify, and share code. While volunteers maintain many popular tools, companies increasingly sponsor core contributors to ensure long-term security patches.",
+    "prompt": "Why do companies sponsor core open-source contributors?",
+    "options": {
+      "ru": [
+        "To make the code proprietary",
+        "To support ongoing security updates",
+        "To replace all volunteers",
+        "To stop public inspection"
+      ],
+      "uk": [
+        "To make the code proprietary",
+        "To support ongoing security updates",
+        "To replace all volunteers",
+        "To stop public inspection"
+      ]
+    },
+    "correct": 1,
+    "xp": 25,
+    "hint": {
+      "ru": "Ключевая фраза: sponsor core contributors to ensure long-term security patches.",
+      "uk": "Ключова фраза: sponsor core contributors to ensure long-term security patches."
+    }
+  },
+  {
+    "year": 2025,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "I wish I ___ how to play the cello when I was younger.",
+    "options": {
+      "ru": [
+        "learn",
+        "learned",
+        "had learned",
+        "would learn"
+      ],
+      "uk": [
+        "learn",
+        "learned",
+        "had learned",
+        "would learn"
+      ]
+    },
+    "correct": 2,
+    "xp": 20,
+    "hint": {
+      "ru": "Сожаление о прошлом после I wish — Past Perfect (had learned).",
+      "uk": "Жаль про минуле після I wish — Past Perfect (had learned)."
+    }
+  },
+  {
+    "year": 2026,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "Hardly ___ the lecture hall when the fire alarm went off.",
+    "options": {
+      "ru": [
+        "we entered",
+        "had we entered",
+        "we had entered",
+        "did we entered"
+      ],
+      "uk": [
+        "we entered",
+        "had we entered",
+        "we had entered",
+        "did we entered"
+      ]
+    },
+    "correct": 1,
+    "xp": 25,
+    "hint": {
+      "ru": "Конструкция Hardly ... when требует инверсии: had + подлежащее + V3.",
+      "uk": "Конструкція Hardly ... when вимагає інверсії: had + підмет + V3."
+    }
+  },
+  {
+    "year": 2026,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "The committee is divided, so a final decision is unlikely ___ Friday.",
+    "options": {
+      "ru": [
+        "until",
+        "since",
+        "during",
+        "while"
+      ],
+      "uk": [
+        "until",
+        "since",
+        "during",
+        "while"
+      ]
+    },
+    "correct": 0,
+    "xp": 20,
+    "hint": {
+      "ru": "Предлог времени до определённого срока в отрицательном контексте — until.",
+      "uk": "Прийменник часу до певного строку в заперечному контексті — until."
+    }
+  },
+  {
+    "year": 2026,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "He claimed ___ the dataset before uploading it to the repository.",
+    "options": {
+      "ru": [
+        "to verify",
+        "to have verified",
+        "verifying",
+        "be verified"
+      ],
+      "uk": [
+        "to verify",
+        "to have verified",
+        "verifying",
+        "be verified"
+      ]
+    },
+    "correct": 1,
+    "xp": 25,
+    "hint": {
+      "ru": "Перфектный инфинитив (to have verified) показывает действие, предшествовавшее claim.",
+      "uk": "Перфектний інфінітив (to have verified) показує дію, що передувала claim."
+    }
+  },
+  {
+    "year": 2026,
+    "section": "Reading",
+    "passage": "Libraries are shifting from quiet book warehouses into community hubs that lend musical instruments, host coding workshops, and provide free coworking desks. Usage metrics show that digital borrowing complements, rather than replaces, physical visits.",
+    "prompt": "According to the passage, what is the relationship between digital borrowing and physical visits?",
+    "options": {
+      "ru": [
+        "Digital borrowing has ended physical visits",
+        "They work alongside each other",
+        "Physical visits are now restricted to students",
+        "Workshops replaced all book loans"
+      ],
+      "uk": [
+        "Digital borrowing has ended physical visits",
+        "They work alongside each other",
+        "Physical visits are now restricted to students",
+        "Workshops replaced all book loans"
+      ]
+    },
+    "correct": 1,
+    "xp": 25,
+    "hint": {
+      "ru": "Complements, rather than replaces = дополняют друг друга.",
+      "uk": "Complements, rather than replaces = доповнюють одне одного."
+    }
+  },
+  {
+    "year": 2026,
+    "section": "Use of English",
+    "passage": "",
+    "prompt": "Had the team ___ the backup server, the outage would have been shorter.",
+    "options": {
+      "ru": [
+        "tested",
+        "had tested",
+        "would test",
+        "were testing"
+      ],
+      "uk": [
+        "tested",
+        "had tested",
+        "would test",
+        "were testing"
+      ]
+    },
+    "correct": 1,
+    "xp": 25,
+    "hint": {
+      "ru": "Инверсия в Third Conditional: Had + подлежащее + V3.",
+      "uk": "Інверсія в Third Conditional: Had + підмет + V3."
+    }
+  }
+];
+
     const DEFAULT_FILTER = ["present_simple", "past_simple", "future_simple"];
-    const STORAGE_KEY = "eloria_flow_state_v7";
+    const STORAGE_KEY = "eloria_flow_state_v8";
 
     let state = {
       lang: "ru", dark: true, newYear: true, sound: true, goal: 30, xpToday: 0, streak: 1,
       selectedTenses: [...DEFAULT_FILTER], taskMode: "grammar",
-      gPool: [], gPos: 0, tPool: [], tPos: 0, rPool: [], rPos: 0, rQIdx: 0,
+      gPool: [], gPos: 0, tPool: [], tPos: 0, rPool: [], rPos: 0, rQIdx: 0, nmtYear: "all", nmtPool: [], nmtPos: 0,
       lastGrammarPrompt: "", lastTranslateSentence: "",
       vocab: [
         { word: "mistake", date: "today", customTr: "" },
@@ -7058,6 +7467,12 @@
       state.rPool = shuffle(READING_TEXTS.map((_, i) => i));
       state.rPos = 0;
       state.rQIdx = 0;
+
+      const nmtSrc = state.nmtYear === "all"
+        ? NMT_QUESTIONS
+        : NMT_QUESTIONS.filter(q => String(q.year) === String(state.nmtYear));
+      state.nmtPool = shuffle(nmtSrc);
+      state.nmtPos = 0;
     }
 
     function loadState() {
@@ -7065,7 +7480,7 @@
       if (!Array.isArray(state.selectedTenses)) state.selectedTenses = [...DEFAULT_FILTER];
       if (!Array.isArray(state.vocab)) state.vocab = [];
       if (!state.translations || typeof state.translations !== "object") state.translations = {};
-      if (!state.gPool?.length || !state.tPool?.length || !state.rPool?.length) rebuildPools();
+      if (!state.gPool?.length || !state.tPool?.length || !state.rPool?.length || !state.nmtPool?.length) rebuildPools();
     }
 
     function saveState() {
@@ -7124,6 +7539,7 @@
       document.getElementById("mode-grammar").textContent = t("modeGrammar");
       document.getElementById("mode-translate").textContent = t("modeTranslate");
       document.getElementById("mode-reading").textContent = t("modeReading");
+      document.getElementById("mode-nmt").textContent = t("modeNmt");
     }
 
     function refreshMenuUI() {
@@ -7231,7 +7647,9 @@
     function syncTaskModeUI() {
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.id === "mode-" + state.taskMode));
       document.getElementById("grammar-controls").style.display = state.taskMode === "grammar" ? "block" : "none";
+      document.getElementById("nmt-controls").style.display = state.taskMode === "nmt" ? "block" : "none";
       document.getElementById("reading-box").style.display = state.taskMode === "reading" ? "block" : "none";
+      renderNmtYearChips();
     }
 
     function renderChips() {
@@ -7245,6 +7663,21 @@
     }
     function selectAllTenses() { state.selectedTenses = Object.keys(TENSE_LABELS); rebuildPools(); saveState(); renderChips(); renderTask(); }
     function resetFilterDefault() { state.selectedTenses = [...DEFAULT_FILTER]; rebuildPools(); saveState(); renderChips(); renderTask(); }
+
+    function renderNmtYearChips() {
+      const y = String(state.nmtYear || "all");
+      document.querySelectorAll("#nmt-year-chips .tense-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nmtYear === y);
+      });
+    }
+
+    function setNmtYear(year) {
+      state.nmtYear = String(year);
+      rebuildPools();
+      saveState();
+      renderNmtYearChips();
+      renderTask();
+    }
 
     function renderTask() {
       answered = false;
@@ -7294,6 +7727,24 @@
         document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
         document.getElementById("quiz-prompt").textContent = q.prompt[state.lang] || q.prompt.ru;
         buildOptions(opts, order.map(i => raw[i]), currentAnswerIdx, q.xp, state.lang === "uk" ? "Перевір факт у тексті." : "Проверь факт в тексте.");
+      } else {
+        if (!state.nmtPool.length) rebuildPools();
+        const q = state.nmtPool[state.nmtPos % state.nmtPool.length];
+        const raw = q.options[state.lang] || q.options.ru;
+        const order = shuffle(raw.map((_, i) => i));
+        currentAnswerIdx = order.indexOf(q.correct);
+        if (q.passage) {
+          readingBox.style.display = "block";
+          readingBox.innerHTML = `<div class="reading-title">НМТ ${q.year} · ${q.section}</div><div>${q.passage}</div>`;
+        } else {
+          readingBox.style.display = "none";
+        }
+        document.getElementById("quiz-progress").textContent = t("questionOf")((state.nmtPos % state.nmtPool.length) + 1, state.nmtPool.length);
+        document.getElementById("quiz-tense-badge").textContent = `НМТ ${q.year}`;
+        document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
+        document.getElementById("quiz-prompt").textContent = q.prompt;
+        const rule = q.hint?.[state.lang] || q.hint?.ru || "";
+        buildOptions(opts, order.map(i => raw[i]), currentAnswerIdx, q.xp, rule);
       }
     }
 
@@ -7331,10 +7782,13 @@
     function nextTask() {
       if (state.taskMode === "grammar") { state.gPos += 1; if (state.gPos >= state.gPool.length) rebuildPools(); }
       else if (state.taskMode === "translate") { state.tPos += 1; if (state.tPos >= state.tPool.length) rebuildPools(); }
-      else {
+      else if (state.taskMode === "reading") {
         const textObj = READING_TEXTS[state.rPool[state.rPos % state.rPool.length]];
         if (state.rQIdx + 1 < textObj.questions.length) state.rQIdx += 1;
         else { state.rQIdx = 0; state.rPos += 1; if (state.rPos >= state.rPool.length) rebuildPools(); }
+      } else {
+        state.nmtPos += 1;
+        if (state.nmtPos >= state.nmtPool.length) rebuildPools();
       }
       saveState(); renderTask();
     }
