@@ -1,8 +1,10 @@
-const CACHE_NAME = "eloria-flow-v9";
+const CACHE_NAME = "eloria-flow-v10";
 const ASSETS = [
   "./",
-  "./index-v3-fixed.html",
-  "./manifest.json"
+  "./index.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -22,8 +24,21 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const req = event.request;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || !url.protocol.startsWith("http") || url.origin !== self.location.origin) {
+    return;
+  }
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    caches.match(req).then((cached) =>
+      cached ||
+      fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+    )
   );
 });
