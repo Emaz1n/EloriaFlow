@@ -7711,7 +7711,7 @@
         document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
         document.getElementById("quiz-prompt").textContent = q.sentence;
         buildOptions(opts, order.map(i => raw[i]), currentAnswerIdx, q.xp, state.lang === "uk" ? "Зверни увагу на час дієслова." : "Зверни увагу на час дієслова.");
-      } else {
+} else if (state.taskMode === "reading") {
         if (!state.rPool.length) rebuildPools();
         const textObj = READING_TEXTS[state.rPool[state.rPos % state.rPool.length]];
         const q = textObj.questions[state.rQIdx % textObj.questions.length];
@@ -7727,7 +7727,7 @@
         document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
         document.getElementById("quiz-prompt").textContent = q.prompt[state.lang] || q.prompt.ru;
         buildOptions(opts, order.map(i => raw[i]), currentAnswerIdx, q.xp, state.lang === "uk" ? "Перевір факт у тексті." : "Проверь факт в тексте.");
-      } else if (state.taskMode === "reading") {
+} else if (state.taskMode === "nmt") {
      if (!state.rPool.length) rebuildPools();
         const q = state.nmtPool[state.nmtPos % state.nmtPool.length];
         const raw = q.options[state.lang] || q.options.ru;
