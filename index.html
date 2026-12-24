@@ -7727,8 +7727,8 @@
         document.getElementById("quiz-reward").textContent = `+${q.xp} XP`;
         document.getElementById("quiz-prompt").textContent = q.prompt[state.lang] || q.prompt.ru;
         buildOptions(opts, order.map(i => raw[i]), currentAnswerIdx, q.xp, state.lang === "uk" ? "Перевір факт у тексті." : "Проверь факт в тексте.");
-      } else {
-        if (!state.nmtPool.length) rebuildPools();
+      } else if (state.taskMode === "reading") {
+     if (!state.rPool.length) rebuildPools();
         const q = state.nmtPool[state.nmtPos % state.nmtPool.length];
         const raw = q.options[state.lang] || q.options.ru;
         const order = shuffle(raw.map((_, i) => i));
