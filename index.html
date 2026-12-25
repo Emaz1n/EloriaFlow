@@ -500,11 +500,11 @@
       <div id="nmt-controls" style="display:none;">
         <div class="filter-card">
           <div class="filter-header">
-            <span>НМТ (английский язык)</span>
+            <span id="ui-nmt-title">НМТ (английский язык)</span>
             <span class="vocab-count">2024 · 2025 · 2026</span>
           </div>
           <div class="chips-grid" id="nmt-year-chips">
-            <button class="tense-chip active" data-nmt-year="all" onclick="setNmtYear('all')">Все годы</button>
+            <button class="tense-chip active" id="btn-nmt-all" data-nmt-year="all" onclick="setNmtYear('all')">Все годы</button>
             <button class="tense-chip" data-nmt-year="2026" onclick="setNmtYear('2026')">НМТ 2026</button>
             <button class="tense-chip" data-nmt-year="2025" onclick="setNmtYear('2025')">НМТ 2025</button>
             <button class="tense-chip" data-nmt-year="2024" onclick="setNmtYear('2024')">НМТ 2024</button>
@@ -7533,14 +7533,18 @@
     }
 
     function applyTexts() {
-      const ids = ["brandSub","days","menuTenses","menuTensesDesc","menuTasks","menuTasksDesc","menuVocab","menuVocabDesc","menuSettings","menuSettingsDesc","titleTenses","titleTasks","titleVocab","titleSettings","filterLabel","selectAll","resetFilter","nextQuestion","vocabTip","vocabToday","fabAdd","langTitle","langSub","darkTitle","darkSub","nyTitle","nySub","soundTitle","soundSub","goalTitle","goalSub","resetProgress"];
-      const map = { brandSub:"ui-brand-sub", days:"ui-days", menuTenses:"ui-menu-tenses", menuTensesDesc:"ui-menu-tenses-desc", menuTasks:"ui-menu-tasks", menuTasksDesc:"ui-menu-tasks-desc", menuVocab:"ui-menu-vocab", menuVocabDesc:"ui-menu-vocab-desc", menuSettings:"ui-menu-settings", menuSettingsDesc:"ui-menu-settings-desc", titleTenses:"ui-title-tenses", titleTasks:"ui-title-tasks", titleVocab:"ui-title-vocab", titleSettings:"ui-title-settings", filterLabel:"ui-filter-label", selectAll:"btn-select-all", resetFilter:"btn-reset-filter", nextQuestion:"btn-next", vocabTip:"ui-vocab-tip", vocabToday:"ui-vocab-today", fabAdd:"ui-fab-add", langTitle:"ui-lang-title", langSub:"ui-lang-sub", darkTitle:"ui-dark-title", darkSub:"ui-dark-sub", nyTitle:"ui-ny-title", nySub:"ui-ny-sub", soundTitle:"ui-sound-title", soundSub:"ui-sound-sub", goalTitle:"ui-goal-title", goalSub:"ui-goal-sub", resetProgress:"btn-reset-progress" };
-      ids.forEach(k => { const el = document.getElementById(map[k]); if (el) el.textContent = t(k); });
-      document.getElementById("mode-grammar").textContent = t("modeGrammar");
-      document.getElementById("mode-translate").textContent = t("modeTranslate");
-      document.getElementById("mode-reading").textContent = t("modeReading");
-      document.getElementById("mode-nmt").textContent = t("modeNmt");
-    }
+  const ids = ["brandSub","days","menuTenses","menuTensesDesc","menuTasks","menuTasksDesc","menuVocab","menuVocabDesc","menuSettings","menuSettingsDesc","titleTenses","titleTasks","titleVocab","titleSettings","filterLabel","selectAll","resetFilter","nextQuestion","vocabTip","vocabToday","fabAdd","langTitle","langSub","darkTitle","darkSub","nyTitle","nySub","soundTitle","soundSub","goalTitle","goalSub","resetProgress"];
+  const map = { brandSub:"ui-brand-sub", days:"ui-days", menuTenses:"ui-menu-tenses", menuTensesDesc:"ui-menu-tenses-desc", menuTasks:"ui-menu-tasks", menuTasksDesc:"ui-menu-tasks-desc", menuVocab:"ui-menu-vocab", menuVocabDesc:"ui-menu-vocab-desc", menuSettings:"ui-menu-settings", menuSettingsDesc:"ui-menu-settings-desc", titleTenses:"ui-title-tenses", titleTasks:"ui-title-tasks", titleVocab:"ui-title-vocab", titleSettings:"ui-title-settings", filterLabel:"ui-filter-label", selectAll:"btn-select-all", resetFilter:"btn-reset-filter", nextQuestion:"btn-next", vocabTip:"ui-vocab-tip", vocabToday:"ui-vocab-today", fabAdd:"ui-fab-add", langTitle:"ui-lang-title", langSub:"ui-lang-sub", darkTitle:"ui-dark-title", darkSub:"ui-dark-sub", nyTitle:"ui-ny-title", nySub:"ui-ny-sub", soundTitle:"ui-sound-title", soundSub:"ui-sound-sub", goalTitle:"ui-goal-title", goalSub:"ui-goal-sub", resetProgress:"btn-reset-progress" };
+  ids.forEach(k => { const el = document.getElementById(map[k]); if (el) el.textContent = t(k); });
+  document.getElementById("mode-grammar").textContent = t("modeGrammar");
+  document.getElementById("mode-translate").textContent = t("modeTranslate");
+  document.getElementById("mode-reading").textContent = t("modeReading");
+  document.getElementById("mode-nmt").textContent = t("modeNmt");
+  const nmtTitle = document.getElementById("ui-nmt-title");
+  if (nmtTitle) nmtTitle.textContent = state.lang === "uk" ? "НМТ (англійська мова)" : "НМТ (английский язык)";
+  const nmtAll = document.getElementById("btn-nmt-all");
+  if (nmtAll) nmtAll.textContent = state.lang === "uk" ? "Усі роки" : "Все годы";
+}
 
     function refreshMenuUI() {
       document.getElementById("streak-count").textContent = state.streak;
